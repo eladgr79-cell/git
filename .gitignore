@@ -1,0 +1,9 @@
+node_modules
+/dist
+/tsconfig.tsbuildinfo
+/release
+/dist-installer
+
+# Local design-source captures
+Pasted Text.txt.txt
+51C57F92-BF18-45A9-B97C-D57400169202_Pasted Text.txt
