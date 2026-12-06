@@ -11,8 +11,8 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
-    minWidth: 900,
-    minHeight: 620,
+    minWidth: 760,
+    minHeight: 560,
     title: 'GIT',
     backgroundColor: '#090b10',
     vibrancy: 'under-window',
@@ -25,7 +25,11 @@ function createWindow() {
       sandbox: true
     }
   });
-  mainWindow.loadURL(isDev ? 'http://127.0.0.1:5173' : `file://${path.join(__dirname, '../dist/index.html')}`);
+  if (isDev) {
+    mainWindow.loadURL('http://127.0.0.1:5173');
+  } else {
+    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+  }
 }
 
 app.whenReady().then(createWindow);

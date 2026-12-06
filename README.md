@@ -26,7 +26,7 @@ GIT is a Windows-first desktop voice assistant built with Electron, React, Gemin
 
 ## Requirements
 
-- Windows 10/11
+- Windows 10/11 (x64 or ARM64)
 - Node.js 20+
 - A Google Gemini API key
 - Microphone permission
@@ -48,7 +48,12 @@ npm run build
 npm run dist
 ```
 
-The single-file Windows installer is written to `release/GIT-Setup-<version>.exe`. It creates Start Menu and desktop shortcuts.
+Windows builds are created for both x64 and ARM64:
+
+- `release/GIT-Setup-<version>-x64.exe`
+- `release/GIT-Setup-<version>-arm64.exe`
+
+Use the installer matching the Windows device architecture. It creates Start Menu and desktop shortcuts.
 
 ## Security
 
