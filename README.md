@@ -48,12 +48,11 @@ npm run build
 npm run dist
 ```
 
-Windows builds are created for both x64 and ARM64:
+The standard Windows installer is a single file:
 
-- `release/GIT-Setup-<version>-x64.exe`
-- `release/GIT-Setup-<version>-arm64.exe`
+- `release/GIT-Setup-<version>.exe`
 
-Use the installer matching the Windows device architecture. It creates Start Menu and desktop shortcuts.
+It creates Start Menu and desktop shortcuts and includes the GIT interface, local files, controls, memory, and system tray background mode.
 
 ## Security
 

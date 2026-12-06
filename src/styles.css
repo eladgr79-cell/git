@@ -115,6 +115,8 @@ button { color: inherit; }
 .settings-modal h2 { margin: 0 0 18px; }
 .settings-modal input, .settings-modal select { width: 100%; height: 44px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: rgba(5,10,20,.72); color: white; padding: 0 12px; outline: none; }
 .settings-modal input:focus, .settings-modal select:focus { border-color: rgba(93,201,255,.72); box-shadow: 0 0 0 3px rgba(56,189,248,.13); }
+.startup-option { display: flex !important; align-items: center; gap: 9px; direction: rtl; }
+.startup-option input { width: 16px !important; height: 16px !important; margin: 0; accent-color: #53bde4; }
 .settings-modal input[aria-invalid="true"] { border-color: rgba(251,113,133,.72); }
 .settings-modal .glass-surface__content { display: flex; height: auto; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 30px; }
 .settings-modal .glass-surface__content { direction: rtl; text-align: right; }

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, clipboard, Tray, Menu, nativeImage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -6,13 +6,17 @@ const { execFile, spawn } = require('node:child_process');
 
 const isDev = !app.isPackaged;
 let mainWindow;
+let tray;
+let isQuitting = false;
 
 function createWindow() {
+  const startHidden = process.argv.includes('--hidden');
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
     minWidth: 760,
     minHeight: 560,
+    show: !startHidden,
     title: 'GIT',
     backgroundColor: '#090b10',
     vibrancy: 'under-window',
@@ -30,12 +34,51 @@ function createWindow() {
   } else {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
+  mainWindow.on('close', event => {
+    if (!isQuitting) {
+      event.preventDefault();
+      mainWindow.hide();
+    }
+  });
 }
 
-app.whenReady().then(createWindow);
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+function createTray() {
+  if (tray) return;
+  tray = new Tray(nativeImage.createEmpty());
+  tray.setToolTip('GIT - Personal AI');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {
+      label: 'פתח את GIT',
+      click: () => {
+        if (!mainWindow) createWindow();
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    },
+    { type: 'separator' },
+    {
+      label: 'יציאה',
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      }
+    }
+  ]));
+  tray.on('double-click', () => {
+    if (!mainWindow) createWindow();
+    mainWindow.show();
+    mainWindow.focus();
+  });
+}
+
+app.whenReady().then(() => {
+  createWindow();
+  createTray();
 });
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin' && isQuitting) app.quit();
+});
+app.on('before-quit', () => { isQuitting = true; });
 
 const safeDataPath = () => path.join(app.getPath('userData'), 'git-secure.json');
 const memoryDataPath = () => path.join(app.getPath('userData'), 'git-memory.json');
@@ -138,7 +181,8 @@ ipcMain.handle('config:get', () => {
   return {
     configured: Boolean(store.apiKeyEncrypted),
     onboardingComplete: Boolean(store.onboardingComplete),
-    language: store.language || 'he-IL'
+    language: store.language || 'he-IL',
+    runAtStartup: app.getLoginItemSettings().openAtLogin
   };
 });
 
@@ -184,8 +228,26 @@ ipcMain.handle('config:set-language', (_event, language) => {
   return true;
 });
 
+ipcMain.handle('config:set-startup', (_event, enabled) => {
+  if (process.platform === 'win32') {
+    app.setLoginItemSettings({
+      openAtLogin: Boolean(enabled),
+      path: process.execPath,
+      args: ['--hidden']
+    });
+  }
+  return app.getLoginItemSettings().openAtLogin;
+});
+
 ipcMain.handle('system:list-recent', () => {
-  const roots = [app.getPath('downloads'), app.getPath('documents'), app.getPath('desktop')];
+  const roots = [
+    app.getPath('downloads'),
+    app.getPath('documents'),
+    app.getPath('desktop'),
+    app.getPath('pictures'),
+    app.getPath('music'),
+    app.getPath('videos')
+  ];
   const items = [];
   for (const root of roots) {
     if (!fs.existsSync(root)) continue;

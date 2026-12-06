@@ -4,11 +4,12 @@ export {};
 
 interface GitApi {
   config: {
-    get: () => Promise<{ configured: boolean; onboardingComplete: boolean; language: string }>;
+    get: () => Promise<{ configured: boolean; onboardingComplete: boolean; language: string; runAtStartup: boolean }>;
     setKey: (key: string) => Promise<boolean>;
     getKey: () => Promise<string>;
     setLanguage: (language: string) => Promise<boolean>;
     finishOnboarding: () => Promise<boolean>;
+    setStartup: (enabled: boolean) => Promise<boolean>;
   };
   system: {
     listRecent: () => Promise<GitRecentItem[]>;

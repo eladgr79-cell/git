@@ -17,6 +17,7 @@ export default function App() {
   const [configLoaded, setConfigLoaded] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [language, setLanguage] = useState('he-IL');
+  const [runAtStartup, setRunAtStartup] = useState(false);
   const [apiKey, setApiKey] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -45,6 +46,7 @@ export default function App() {
     window.git.config.get().then(value => {
       setConfigured(value.configured);
       setLanguage(value.language);
+      setRunAtStartup(value.runAtStartup);
       setOnboardingOpen(!value.onboardingComplete);
     }).catch(error => {
       setSettingsError(error instanceof Error ? error.message : 'לא ניתן לטעון את ההגדרות.');
@@ -245,6 +247,7 @@ export default function App() {
     try {
       if (key) await window.git.config.setKey(key);
       await window.git.config.setLanguage(language);
+      setRunAtStartup(await window.git.config.setStartup(runAtStartup));
       setConfigured(Boolean(key) || configured);
       setApiKey('');
       setSettingsOpen(false);
@@ -501,6 +504,14 @@ export default function App() {
               <option value="ar-SA">العربية</option>
               <option value="es-ES">Español</option>
             </select>
+            <label className="startup-option">
+              <input
+                type="checkbox"
+                checked={runAtStartup}
+                onChange={event => setRunAtStartup(event.target.checked)}
+              />
+              הפעלת GIT ברקע כשהמחשב נדלק
+            </label>
             {settingsError && <p className="settings-error" role="alert">{settingsError}</p>}
             <div className="modal-actions">
               <button className="secondary-button" disabled={savingSettings} onClick={() => setSettingsOpen(false)}>ביטול</button>

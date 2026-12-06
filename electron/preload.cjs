@@ -6,7 +6,8 @@ contextBridge.exposeInMainWorld('git', {
     setKey: key => ipcRenderer.invoke('config:set-key', key),
     getKey: () => ipcRenderer.invoke('config:get-key'),
     setLanguage: language => ipcRenderer.invoke('config:set-language', language),
-    finishOnboarding: () => ipcRenderer.invoke('config:finish-onboarding')
+    finishOnboarding: () => ipcRenderer.invoke('config:finish-onboarding'),
+    setStartup: enabled => ipcRenderer.invoke('config:set-startup', enabled)
   },
   system: {
     listRecent: () => ipcRenderer.invoke('system:list-recent'),
