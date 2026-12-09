@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="git-token" content="__GIT_TOKEN__" />
+<title>Git mic</title>
+</head>
+<body>
+<script>
+const token = document.querySelector('meta[name="git-token"]').content;
+const proto = location.protocol === "https:" ? "wss:" : "ws:";
+const socket = new WebSocket(proto + "//" + location.host + "/ws");
+socket.binaryType = "arraybuffer";
+let player = null;
+function stopVoice() {
+  if (!player) return;
+  player.pause();
+  player.src = "";
+  player = null;
+}
+socket.onopen = () => socket.send(JSON.stringify({ type: "auth", token }));
+socket.onmessage = (event) => {
+  if (typeof event.data !== "string") return;
+  const msg = JSON.parse(event.data);
+  if (msg.type === "wake" || (msg.type === "state" && msg.state === "listening")) stopVoice();
+  if (msg.type === "reply" && msg.audioBase64) {
+    stopVoice();
+    player = new Audio("data:audio/wav;base64," + msg.audioBase64);
+    player.play().catch(() => undefined);
+  }
+};
+let current = null;
+function startMic() {
+  if (current) current.getTracks().forEach((track) => track.stop());
+navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+  current = stream;
+  const ctx = new AudioContext();
+  const source = ctx.createMediaStreamSource(stream);
+  const processor = ctx.createScriptProcessor(4096, 1, 1);
+  const silent = ctx.createGain();
+  silent.gain.value = 0;
+  source.connect(processor);
+  processor.connect(silent);
+  silent.connect(ctx.destination);
+  processor.onaudioprocess = (event) => {
+    if (socket.readyState !== 1) return;
+    const input = event.inputBuffer.getChannelData(0);
+    const ratio = ctx.sampleRate / 16000;
+    const length = Math.floor(input.length / ratio);
+    const pcm = new Int16Array(length);
+    for (let i = 0; i < length; i++) {
+      const start = Math.floor(i * ratio);
+      const end = Math.min(input.length, Math.floor((i + 1) * ratio));
+      let acc = 0, n = 0;
+      for (let j = start; j < end; j++) { acc += input[j]; n++; }
+      pcm[i] = Math.max(-1, Math.min(1, (n ? acc / n : 0))) * 0x7fff;
+    }
+    socket.send(pcm.buffer);
+  };
+}).catch((error) => {
+  document.body.textContent = String(error);
+});
+}
+startMic();
+navigator.mediaDevices?.addEventListener?.("devicechange", () => startMic());
+</script>
+</body>
+</html>

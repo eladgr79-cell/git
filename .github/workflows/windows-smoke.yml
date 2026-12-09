@@ -1,0 +1,36 @@
+name: windows-smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, cursor/git-assistant-ac82]
+jobs:
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Synthesize wake samples
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Speech
+          $dir = "artifacts/v4"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $synth.SetOutputToWaveFile("$pwd\$dir\hey-git.wav")
+          $synth.Speak("hey git")
+          $synth.SetOutputToWaveFile("$pwd\$dir\random.wav")
+          $synth.Speak("the weather is sunny in the garden today")
+          $synth.Dispose()
+      - name: Windows smoke
+        shell: pwsh
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: powershell -ExecutionPolicy Bypass -File scripts/windows-smoke.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-smoke
+          path: artifacts/v4/windows-smoke.json

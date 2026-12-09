@@ -1,0 +1,53 @@
+appId: com.elad.gitassistant
+productName: Git
+copyright: Copyright © 2026 Elad
+directories:
+  output: artifacts/windows
+files:
+  - dist/electron.cjs
+  - dist/preload.cjs
+  - package.json
+extraResources:
+  - from: ui-dist
+    to: dashboard
+  - from: native
+    to: native
+  - from: assets/kws
+    to: models/kws
+asar: true
+asarUnpack:
+  - "**/sherpa-onnx/**"
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: assets/icon.png
+  signAndEditExecutable: false
+  artifactName: Git-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  unicode: true
+  artifactName: Git-Setup-v4.1.exe
+  include: build/installer.nsh
+  license: build/license.txt
+  installerLanguages:
+    - he_IL
+    - en_US
+  displayLanguageSelector: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Git
+  installerHeader: build/installerHeader.bmp
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/installerSidebar.bmp
+  runAfterFinish: true
+  warningsAsErrors: false
+portable:
+  artifactName: Git-portable-v4.1.exe

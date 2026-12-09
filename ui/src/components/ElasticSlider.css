@@ -1,0 +1,9 @@
+.elastic-slider { color: #f6f1e8; user-select: none; touch-action: none; }
+.elastic-slider__value { display: block; text-align: center; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+.elastic-slider__body { display: flex; align-items: center; gap: 10px; }
+.elastic-slider__icon { display: grid; place-items: center; width: 28px; }
+.elastic-slider__hit { position: relative; flex: 1; height: 36px; display: grid; align-items: center; }
+.elastic-slider__track, .elastic-slider__range { position: absolute; left: 0; right: 0; height: 6px; border-radius: 40px; }
+.elastic-slider__track { background: rgba(246,241,232,0.18); }
+.elastic-slider__range { background: #f6f1e8; width: 50%; }
+.elastic-slider__content { position: relative; }

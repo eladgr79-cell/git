@@ -1,0 +1,7 @@
+Git
+Copyright © 2026 Elad
+
+Permission is granted to install and use Git on your own Windows PC.
+
+התוכנה מיועדת לשימוש אישי על מחשב הווינדוס שלך.
+מפתח Gemini נשמר מוצפן על המחשב ולא נכתב לקובץ ההתקנה.

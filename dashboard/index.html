@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="git-token" content="__GIT_TOKEN__" />
+  <title>Git</title>
+  <link rel="stylesheet" href="/dashboard.css" />
+</head>
+<body>
+  <header>
+    <div class="mark">GIT</div>
+    <div class="lang">
+      <button type="button" data-lang="he">עב</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+  <main>
+    <section class="pair">
+      <p id="codeLabel">קוד לטלפון</p>
+      <div id="code" class="code">------</div>
+      <img id="qr" alt="QR" width="280" height="280" />
+      <p id="phoneUrl" class="url"></p>
+      <p id="caUrl" class="url"></p>
+      <div class="row">
+        <button type="button" id="rotate">קוד חדש</button>
+        <button type="button" id="unpair">ניתוק טלפונים</button>
+      </div>
+    </section>
+    <section>
+      <h2 id="settingsTitle">הגדרות</h2>
+      <form id="settings">
+        <label>Gemini API key <input id="key" type="password" autocomplete="off" placeholder="AQ. or AIza" /></label>
+        <p id="keyHint"></p>
+        <label id="nameLabel">שם <input id="owner" /></label>
+        <label id="cityLabel">עיר <input id="city" /></label>
+        <label id="voiceLabel">קול
+          <select id="voice">
+            <option>Charon</option>
+            <option>Fenrir</option>
+            <option>Orus</option>
+            <option>Puck</option>
+          </select>
+        </label>
+        <label id="sensLabel">רגישות Hey Git <input id="sens" type="range" min="0" max="100" /></label>
+        <label><input id="live" type="checkbox" /> Gemini Live</label>
+        <label><input id="enter" type="checkbox" /> <span id="enterLabel">אישור לפני Enter</span></label>
+        <div class="row">
+          <button type="submit" id="save">שמירה</button>
+          <button type="button" id="test">בדיקת מפתח</button>
+        </div>
+        <p id="testOut"></p>
+      </form>
+      <h2 id="logTitle">יומן</h2>
+      <ol id="log"></ol>
+      <p id="platform"></p>
+    </section>
+  </main>
+  <script src="/dashboard.js"></script>
+</body>
+</html>

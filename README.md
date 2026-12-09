@@ -1,83 +1,189 @@
-# GIT - Personal Desktop AI
+<p align="center">
+  <img src="docs/images/orb-listening.png" width="420" alt="Git listening. The glass orb, a volume chip, and the line פותח את התיקייה.">
+  <img src="docs/images/orb-speaking.png" width="420" alt="Git speaking. The same orb, now a moving ribbon of light.">
+</p>
 
-GIT is a Windows-first desktop voice assistant built with Electron, React, Gemini, Web Speech APIs, and preserved visual components.
+<h1 align="center">גיט</h1>
 
-## Features
+<p align="center">
+  <strong>גיט — העוזר הקולי שלך ל-Windows</strong>
+</p>
 
-- Premium liquid-glass interface with an animated agent orb
-- First-run setup wizard with a saved, encrypted Gemini API key
-- Clear, per-action approval for sensitive computer and screen access
-- Voice recognition and browser speech synthesis
-- Inline text composer alongside voice input
-- Google Gemini text and JSON action responses
-- User-approved, one-time screen-image analysis with Gemini ([inline image input](https://ai.google.dev/gemini-api/docs/image-understanding))
-- Direct Windows master-volume control via Core Audio ([Microsoft API reference](https://learn.microsoft.com/en-us/windows/win32/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume))
-- API-key encryption through Electron `safeStorage`
-- Local voice enrollment summary stored in browser local storage
-- Recent-file viewer
-- Open, launch, clipboard, and volume controls
-- Explicit confirmation for PowerShell commands
-- Windows NSIS installer
-- Local memory, audit log, and memory controls
-- Recent conversation context shown in the local memory panel
-- Approved screen-source capture
-- Windows system information
-- Approved mouse and keyboard automation
+<p align="center">
+  <img alt="Platform Windows" src="https://img.shields.io/badge/platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white">
+  <img alt="Electron" src="https://img.shields.io/badge/Electron-33-47848F?style=for-the-badge&logo=electron&logoColor=white">
+  <img alt="Gemini" src="https://img.shields.io/badge/Gemini-8E75FF?style=for-the-badge&logo=googlegemini&logoColor=white">
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge"></a>
+</p>
 
-## Requirements
+<p align="center">
+  <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.0">
+    <img alt="Download Git-Setup-v4.1.exe" src="https://img.shields.io/badge/Download-Git--Setup--v4.1.exe-111111?style=for-the-badge&labelColor=e7d3b0&color=161616&logo=windows&logoColor=white">
+  </a>
+</p>
 
-- Windows 10/11 (x64 or ARM64)
-- Node.js 20+
-- A Google Gemini API key
-- Microphone permission
-- Internet access for Gemini and browser voice services
+<p align="center">
+  <sub>Windows 10 or 11, 64-bit · v4.1.0 · tray app, orb only</sub>
+</p>
 
-## Development
+<div dir="rtl">
 
-```bash
-npm install
-npm run dev
-```
+<h2>מה זה</h2>
 
-On first launch, enter the Gemini API key in the setup screen. GIT saves it once in Electron user data using the operating system's secure storage; later launches do not ask for it again. On Linux, configure GNOME Keyring or KWallet before saving a key. The app will not fall back to plaintext or Base64 storage.
+<p>גיט ישן במגש. שולחן העבודה נשאר נקי עד שאומרים <strong>היי גיט</strong>. אז מופיע רק כדור זכוכית בתחתית המסך: הוא מקשיב, עונה בעברית, ומבצע. אחרי שקט, או אחרי <strong>תודה</strong> או <strong>לך לישון</strong>, הוא נעלם. אין חלון מלא בהפעלה, בהפעלה שנייה, או מלחיצה על המגש.</p>
 
-## Build
+<p align="center">
+  <img src="docs/images/orb-key.png" width="360" alt="שדה מפתח Gemini מעל הכדור">
+  <img src="docs/images/dashboard.png" width="280" alt="הגדרה ראשונה: קוד, פנים וקול">
+</p>
 
-```bash
-npm run build
-npm run dist
-```
+<h2>יכולות</h2>
 
-The standard Windows installer is a single file:
+<table>
+  <thead>
+    <tr><th>יכולת</th><th>מה קורה</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>השכמה ב־היי גיט</td><td>גיט ישן עד ששומעים את מילת ההשכמה. גם Hey Git מתקבל.</td></tr>
+    <tr><td>עברית</td><td>עברית היא ברירת המחדל. התשובה באה בשפה שדיברתם עכשיו.</td></tr>
+    <tr><td>עכבר ומקלדת</td><td>פתיחה וסגירה של תוכנות, הקלדה, עוצמת קול, מדיה וחלונות.</td></tr>
+    <tr><td>הבנת מסך</td><td>צילום מסך ועץ הממשק, ואז צעד אחד על מה שבאמת רואים.</td></tr>
+    <tr><td>זיכרון מוצפן</td><td>היסטוריית השיחה ב־SQLite, מוצפנת AES-256-GCM, ונשארת במחשב.</td></tr>
+    <tr><td>פנים, קול ו־PIN</td><td>פעולה רגישה מבקשת אימות מקומי אחרי אישור בקול.</td></tr>
+    <tr><td>רק הכדור</td><td>אין חלון אפליקציה. המשטח היחיד הוא הכדור.</td></tr>
+    <tr><td>מתקין מלא</td><td>NSIS עם עמוד למפתח Gemini, קיצורי דרך, והפעלה עם Windows.</td></tr>
+  </tbody>
+</table>
 
-- `release/GIT-Setup-<version>.exe`
+<h2>התקנה</h2>
 
-It creates Start Menu and desktop shortcuts and includes the GIT interface, local files, controls, memory, and system tray background mode.
+<ol>
+  <li>הורידו את <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.0">Git-Setup-v4.1.exe</a> והריצו אותו. המתקין בעברית או באנגלית.</li>
+  <li>בעמוד המפתח הדביקו מפתח Gemini שמתחיל ב־<code>AQ.</code> או ב־<code>AIza</code>, או סמנו «אמלא אחר כך». «הפעל את גיט עם Windows» מסומן כברירת מחדל.</li>
+  <li>גיט עולה למגש ונשאר ישן. אמרו <strong>היי גיט</strong>. מופיע רק הכדור.</li>
+</ol>
 
-## Security
+<p>בלי מפתח, שדה זכוכית קטן יושב מעל הכדור. הגדרות ואבחון הם אותה זכוכית, לא חלון נפרד.</p>
 
-- Raw voice recordings are not sent to the cloud by the enrollment implementation.
-- Voice enrollment uses an MVP local spectral summary, not a production biometric model.
-- Gemini receives text prompts, and screen images only after a separate confirmation.
-- API keys are sent to Gemini in the `x-goog-api-key` request header, not in request URLs.
-- Mouse and keyboard actions require confirmation.
-- Screen capture and sending an image to Gemini require separate confirmations; GIT does not store captured images.
-- System and memory events are written to the local Electron user-data directory.
-- Application launching is restricted to an allowlist.
-- PowerShell commands require confirmation and destructive commands are blocked.
-- No face recognition is implemented.
+<h2>פקודות קול</h2>
 
-## Tests
+<table>
+  <thead>
+    <tr><th>אומרים</th><th>גיט</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>היי גיט</td><td>מתעורר. הכדור מופיע ומקשיב.</td></tr>
+    <tr><td>גיט עצור</td><td>עוצר מיד. גם «תפסיק» עוצר.</td></tr>
+    <tr><td>תודה / לך לישון</td><td>חוזר לישון והכדור נעלם.</td></tr>
+    <tr><td>גיט אבחון</td><td>בדיקה עצמית בעברית, ואפשר לייצא לוג אחד.</td></tr>
+    <tr><td>גיט תגביר רגישות</td><td>מעלה את רגישות ההשכמה. «תנמיך רגישות» מוריד.</td></tr>
+    <tr><td>Esc</td><td>עוצר מיד, גם בלי קול.</td></tr>
+  </tbody>
+</table>
 
-```bash
+<h2>פרטיות</h2>
+
+<ul>
+  <li>הדיבור והטקסט של הבקשה נשלחים אל Gemini כדי שגיט יבין ויענה. הקול הוא Charon.</li>
+  <li>היסטוריית השיחה נשמרת אצלכם: <code>conversations.sqlite</code> עם AES-256-GCM. קובץ המפתח יושב ליד מסד הנתונים במצב <code>0600</code>, והיומן הזה לא נשלח לגוגל.</li>
+  <li>מפתח Gemini נסגר עם DPAPI של Windows כשההצפנה זמינה. הוא לא נכתב לתוך קובץ ההתקנה.</li>
+  <li>תבנית הפנים, טביעת הקול וגיבוב ה־PIN נשארים במחשב. צילום ואודיו של ההרשמה לא נשמרים.</li>
+  <li>כיבוי, מחיקה, שליחת הודעה, קריאת הלוח ושליטה רגישה במסך מבקשים אישור בקול, ואחר כך פנים, קול או PIN.</li>
+</ul>
+
+<h2>פיתוח</h2>
+
+<p>נדרש Node 20 ומעלה.</p>
+
+<pre><code>npm ci
 npm test
-npm run build
+npm run typecheck
+npm run electron
+</code></pre>
+
+<p>מתקין ל־Windows, על מכונת Windows: <code>npm run dist:win</code>. הפלט הוא <code>Git-Setup-v4.1.exe</code>.</p>
+
+<h2>מצב</h2>
+
+<p>הגרסה הזו עדיין לא אומתה על Windows אמיתי. הבדיקות האוטומטיות מכסות ניתוב, משפטי שינה, זיכרון מוצפן ושערי בטיחות. מיקרופון, מגש, SendInput, אוטומציית ממשק ו־Gemini Live לא הורצו כאן על שולחן עבודה של Windows.</p>
+
+<p>האפליקציה הקודמת, לפני ההחלפה, נשמרת בתג <a href="https://github.com/eladgr79-cell/git/tree/old-version"><code>old-version</code></a>.</p>
+
+</div>
+
+---
+
+## English
+
+Git sleeps in the tray. The desktop stays empty until you say **היי גיט** (or Hey Git). The only thing that appears is the glass orb at the bottom of the screen. It listens, answers in the language you just spoke, and goes back to sleep on silence, on **תודה**, or on **לך לישון**. A full window is not opened on launch, on a second launch, or from the tray.
+
+<p align="center">
+  <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.0">
+    <img alt="Download Git-Setup-v4.1.exe" src="https://img.shields.io/badge/Download-Git--Setup--v4.1.exe-111111?style=for-the-badge&labelColor=e7d3b0&color=161616&logo=windows&logoColor=white">
+  </a>
+</p>
+
+### Features
+
+| Feature | What it does |
+| --- | --- |
+| Wake on היי גיט | Stays asleep until that wake word. Hey Git counts too. |
+| Hebrew | Hebrew is the default. The reply follows the language you just spoke. |
+| Mouse and keyboard | Opens and closes apps, types, and handles volume, media, and windows. |
+| Screen understanding | Takes a screenshot and the UI tree, then acts on what is actually there. |
+| Encrypted memory | Conversation history in SQLite, AES-256-GCM, kept on the PC. |
+| Face, voice, and PIN | A sensitive action asks for a local check after you confirm out loud. |
+| Orb only | There is no app window. The orb is the only surface. |
+| Full installer | NSIS, with a Gemini key page, shortcuts, and start with Windows. |
+
+### Install
+
+1. Download [Git-Setup-v4.1.exe](https://github.com/eladgr79-cell/git/releases/tag/v4.1.0) and run it. The installer offers Hebrew and English.
+2. On the key page, paste a Gemini key that starts with `AQ.` or `AIza`, or tick “אמלא אחר כך” to fill it in later. “הפעל את גיט עם Windows” is on by default.
+3. Git starts in the tray and stays asleep. Say **היי גיט**. Only the orb appears.
+
+If the key is missing, a small glass field sits above the orb. Settings and diagnostics are that same glass, not a separate window.
+
+### Voice commands
+
+| You say | Git |
+| --- | --- |
+| היי גיט | Wakes. The orb appears and listens. |
+| גיט עצור | Stops at once. תפסיק stops too. |
+| תודה / לך לישון | Goes back to sleep and the orb leaves. |
+| גיט אבחון | Runs a Hebrew self-test, and can export one log. |
+| גיט תגביר רגישות | Raises wake sensitivity. תנמיך רגישות lowers it. |
+| Esc | Stops at once, with no voice. |
+
+### Privacy
+
+What you say is sent to Gemini so Git can understand it and speak back. The voice is Charon.
+
+The saved conversation is not sent. It lives in `conversations.sqlite` as AES-256-GCM ciphertext. The key file sits next to the database with mode `0600`.
+
+The Gemini key is sealed with Windows DPAPI when that encryption is available. It is not written into the installer. The face template, the voiceprint, and the PIN hash stay on the PC. Enrollment photos and audio are not stored.
+
+Power, delete, sending a message, reading the clipboard, and sensitive screen control ask for a spoken confirmation, then a face, a voice, or a PIN.
+
+### Development
+
+Node 20 or newer.
+
+```bash
+npm ci
+npm test
+npm run typecheck
+npm run electron
 ```
 
-## Known limitations
+On a Windows machine, `npm run dist:win` builds `Git-Setup-v4.1.exe`.
 
-- Speaker recognition is an MVP fingerprint and does not yet gate every sensitive action.
-- Cloud STT/TTS availability depends on browser and OS voice support.
-- Windows Core Audio volume control is implemented but should be verified on a physical Windows device.
-- Screen analysis and mouse/keyboard automation are available only after explicit, per-action user approval; Windows testing is still required.
-- Voice wake-word is not implemented.
+### Status
+
+This release has not been verified on a real Windows PC. Automated tests cover routing, the sleep phrases, encrypted memory, and the safety gates. The microphone, the tray, SendInput, UI Automation, and Gemini Live were not run on a Windows desktop here.
+
+The app this repository used to contain is still reachable at the [`old-version`](https://github.com/eladgr79-cell/git/tree/old-version) tag.
+
+### Licenses
+
+[MIT](LICENSE). sherpa-onnx and the GigaSpeech keyword model are Apache-2.0. Noto Sans Hebrew is SIL Open Font License. The orb is the ReactDrops liquid-glass orb, used as an end product, along with GlassSurface, ElasticSlider, FolderFloat, and GradientASCII.
