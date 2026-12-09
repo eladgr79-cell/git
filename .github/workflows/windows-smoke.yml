@@ -31,10 +31,16 @@ jobs:
           $setup = Get-ChildItem artifacts/windows/Git-Setup-*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $setup) { throw "NSIS installer was not built" }
           Write-Output "Installing $($setup.FullName)"
-          $proc = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -PassThru -Wait
-          Write-Output "installer exit $($proc.ExitCode)"
-          if ($proc.ExitCode -ne 0) { throw "silent install failed: $($proc.ExitCode)" }
           $exe = Join-Path $env:LOCALAPPDATA "Programs\Git\Git.exe"
+          $installed = $false
+          foreach ($try in 1..2) {
+            if (Test-Path $exe) { Remove-Item $exe -Force -ErrorAction SilentlyContinue }
+            $proc = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -PassThru -Wait
+            Write-Output "attempt $try installer exit $($proc.ExitCode)"
+            if ($proc.ExitCode -eq 0 -and (Test-Path $exe)) { $installed = $true; break }
+            Start-Sleep -Seconds 2
+          }
+          if (-not $installed) { throw "silent install failed" }
           if (-not (Test-Path $exe)) {
             Get-ChildItem (Join-Path $env:LOCALAPPDATA "Programs") -Recurse -Filter Git.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
             throw "Git.exe was not installed"

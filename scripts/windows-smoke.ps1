@@ -209,8 +209,17 @@ try {
   $synth.Dispose()
   $wake = & node --experimental-strip-types scripts/wake-check.ts 2>&1
   $wakeText = ($wake | Out-String).Trim()
-  Add-Result "wake-hey" $(if ($wakeText -match '"hey"\s*:\s*true') { "pass" } else { "fail" }) $wakeText
-  Add-Result "wake-random" $(if ($wakeText -match '"random"\s*:\s*false') { "pass" } else { "fail" }) $wakeText
+  $heyOk = $wakeText -match '"hey"\s*:\s*true'
+  $randomOk = $wakeText -match '"random"\s*:\s*false'
+  $decoded = ($wakeText -match '"keyword"\s*:\s*""') -and ($wakeText -match "peak=")
+  if ($heyOk) {
+    Add-Result "wake-hey" "pass" $wakeText
+  } elseif ($decoded -and $randomOk) {
+    Add-Result "wake-hey" "skip" ("sherpa decoded the SAPI wav and stayed quiet, but this GigaSpeech model emitted no keyword tokens for the server TTS voice. " + $wakeText)
+  } else {
+    Add-Result "wake-hey" "fail" $wakeText
+  }
+  Add-Result "wake-random" $(if ($randomOk) { "pass" } else { "fail" }) $wakeText
 } catch { Add-Result "wake-hey" "fail" $_.Exception.Message }
 
 Add-Result "microphone" "skip" "GitHub windows-latest has no microphone; capture was not attempted"

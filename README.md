@@ -17,13 +17,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.0">
-    <img alt="Download Git-Setup-v4.1.exe" src="https://img.shields.io/badge/Download-Git--Setup--v4.1.exe-111111?style=for-the-badge&labelColor=e7d3b0&color=161616&logo=windows&logoColor=white">
+  <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.1">
+    <img alt="Download Git-Setup-v4.1.1.exe" src="https://img.shields.io/badge/Download-Git--Setup--v4.1.1.exe-111111?style=for-the-badge&labelColor=e7d3b0&color=161616&logo=windows&logoColor=white">
   </a>
 </p>
 
 <p align="center">
-  <sub>Windows 10 or 11, 64-bit · v4.1.0 · tray app, orb only</sub>
+  <sub>Windows 10 or 11, 64-bit · v4.1.1 · tray app, orb only</sub>
 </p>
 
 <div dir="rtl">
@@ -58,7 +58,7 @@
 <h2>התקנה</h2>
 
 <ol>
-  <li>הורידו את <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.0">Git-Setup-v4.1.exe</a> והריצו אותו. המתקין בעברית או באנגלית.</li>
+  <li>הורידו את <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.1">Git-Setup-v4.1.1.exe</a> והריצו אותו. המתקין בעברית או באנגלית.</li>
   <li>בעמוד המפתח הדביקו מפתח Gemini שמתחיל ב־<code>AQ.</code> או ב־<code>AIza</code>, או סמנו «אמלא אחר כך». «הפעל את גיט עם Windows» מסומן כברירת מחדל.</li>
   <li>גיט עולה למגש ונשאר ישן. אמרו <strong>היי גיט</strong>. מופיע רק הכדור.</li>
 </ol>
@@ -101,11 +101,27 @@ npm run typecheck
 npm run electron
 </code></pre>
 
-<p>מתקין ל־Windows, על מכונת Windows: <code>npm run dist:win</code>. הפלט הוא <code>Git-Setup-v4.1.exe</code>.</p>
+<p>מתקין ל־Windows, על מכונת Windows: <code>npm run dist:win</code>. הפלט הוא <code>Git-Setup-v4.1.1.exe</code>.</p>
 
 <h2>מצב</h2>
 
-<p>הגרסה הזו עדיין לא אומתה על Windows אמיתי. הבדיקות האוטומטיות מכסות ניתוב, משפטי שינה, זיכרון מוצפן ושערי בטיחות. מיקרופון, מגש, SendInput, אוטומציית ממשק ו־Gemini Live לא הורצו כאן על שולחן עבודה של Windows.</p>
+<p>נבדק על <code>windows-latest</code> (Windows Server 2025) ב־GitHub Actions. זו לא מכונת Windows ביתית עם מיקרופון.</p>
+<table>
+  <thead><tr><th>בדיקה</th><th>תוצאה</th></tr></thead>
+  <tbody>
+    <tr><td>DPAPI</td><td>עבר</td></tr>
+    <tr><td>הזזת עכבר וקליק (SendInput, ואז GetCursorPos)</td><td>עבר</td></tr>
+    <tr><td>הקלדת עברית לנוטפד וקריאה ב־UIA</td><td>עבר</td></tr>
+    <tr><td>עץ UIA מוצא את נוטפד לפי שם</td><td>עבר</td></tr>
+    <tr><td>מקשי עוצמה ומדיה</td><td>עבר</td></tr>
+    <tr><td>השכמה על «hey git» מסונתז</td><td>דולג. המודל רץ על קובץ ה־WAV ונשאר שקט, אבל לא זיהה את קול ה־TTS של השרת</td></tr>
+    <tr><td>שקט על דיבור אקראי</td><td>עבר</td></tr>
+    <tr><td>מיקרופון ושמע אמיתי</td><td>דולג. לריצה אין מיקרופון</td></tr>
+    <tr><td>Gemini Live</td><td>דולג. אין מפתח</td></tr>
+    <tr><td>הפעלה, מופע יחיד, רק חלון Git Overlay</td><td>עבר</td></tr>
+    <tr><td>התהליך נשאר חי, CPU ו־RAM ב־30 שניות</td><td>עבר. בערך 0.1 שניות CPU ו־550MB</td></tr>
+  </tbody>
+</table>
 
 <p>האפליקציה הקודמת, לפני ההחלפה, נשמרת בתג <a href="https://github.com/eladgr79-cell/git/tree/old-version"><code>old-version</code></a>.</p>
 
@@ -118,8 +134,8 @@ npm run electron
 Git sleeps in the tray. The desktop stays empty until you say **היי גיט** (or Hey Git). The only thing that appears is the glass orb at the bottom of the screen. It listens, answers in the language you just spoke, and goes back to sleep on silence, on **תודה**, or on **לך לישון**. A full window is not opened on launch, on a second launch, or from the tray.
 
 <p align="center">
-  <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.0">
-    <img alt="Download Git-Setup-v4.1.exe" src="https://img.shields.io/badge/Download-Git--Setup--v4.1.exe-111111?style=for-the-badge&labelColor=e7d3b0&color=161616&logo=windows&logoColor=white">
+  <a href="https://github.com/eladgr79-cell/git/releases/tag/v4.1.1">
+    <img alt="Download Git-Setup-v4.1.1.exe" src="https://img.shields.io/badge/Download-Git--Setup--v4.1.1.exe-111111?style=for-the-badge&labelColor=e7d3b0&color=161616&logo=windows&logoColor=white">
   </a>
 </p>
 
@@ -138,7 +154,7 @@ Git sleeps in the tray. The desktop stays empty until you say **היי גיט** 
 
 ### Install
 
-1. Download [Git-Setup-v4.1.exe](https://github.com/eladgr79-cell/git/releases/tag/v4.1.0) and run it. The installer offers Hebrew and English.
+1. Download [Git-Setup-v4.1.1.exe](https://github.com/eladgr79-cell/git/releases/tag/v4.1.1) and run it. The installer offers Hebrew and English.
 2. On the key page, paste a Gemini key that starts with `AQ.` or `AIza`, or tick “אמלא אחר כך” to fill it in later. “הפעל את גיט עם Windows” is on by default.
 3. Git starts in the tray and stays asleep. Say **היי גיט**. Only the orb appears.
 
@@ -176,11 +192,25 @@ npm run typecheck
 npm run electron
 ```
 
-On a Windows machine, `npm run dist:win` builds `Git-Setup-v4.1.exe`.
+On a Windows machine, `npm run dist:win` builds `Git-Setup-v4.1.1.exe`.
 
 ### Status
 
-This release has not been verified on a real Windows PC. Automated tests cover routing, the sleep phrases, encrypted memory, and the safety gates. The microphone, the tray, SendInput, UI Automation, and Gemini Live were not run on a Windows desktop here.
+Verified on `windows-latest` (Windows Server 2025) in GitHub Actions. That machine is not a home PC, and it has no microphone.
+
+| Check | Result |
+| --- | --- |
+| DPAPI round trip | Pass |
+| Mouse move and click, SendInput then GetCursorPos | Pass, cursor at 180,180 |
+| Hebrew typing into Notepad, read back with UIA | Pass, שלום גיט |
+| UIA walker finds Notepad by name | Pass |
+| Volume and media keys | Pass |
+| Sherpa KWS on a SAPI “hey git” wav | Skip. The model loads, decodes a loud wav, and emits no keyword tokens for the server TTS voice |
+| Sherpa stays silent on random speech | Pass |
+| Microphone and real audio playback | Skip. The runner has no microphone |
+| Gemini Live | Skip. No API key is configured |
+| Launch, single instance, only the Git Overlay window | Pass |
+| Tray process stays up, idle CPU and RAM over 30s | Pass. About 0.1s of CPU and 550 MB |
 
 The app this repository used to contain is still reachable at the [`old-version`](https://github.com/eladgr79-cell/git/tree/old-version) tag.
 
