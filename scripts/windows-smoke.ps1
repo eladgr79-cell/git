@@ -207,7 +207,7 @@ try {
   $synth.SetOutputToWaveFile((Join-Path $wakeDir "random.wav"), $fmt)
   $synth.Speak("the weather is sunny in the garden today")
   $synth.Dispose()
-  $wake = node --experimental-strip-types scripts/wake-check.ts
+  $wake = & node --experimental-strip-types scripts/wake-check.ts 2>&1
   $wakeText = ($wake | Out-String).Trim()
   Add-Result "wake-hey" $(if ($wakeText -match '"hey"\s*:\s*true') { "pass" } else { "fail" }) $wakeText
   Add-Result "wake-random" $(if ($wakeText -match '"random"\s*:\s*false') { "pass" } else { "fail" }) $wakeText
