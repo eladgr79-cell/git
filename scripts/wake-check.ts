@@ -65,7 +65,12 @@ function pcmOf(file: string): Int16Array {
 }
 
 function keywordsAt(bar: number): string {
-  return `▁HE Y ▁G IT :3 #${bar} @hey_git\n▁G IT :2.2 #${bar} @git\n`;
+  return [
+    `▁HE Y ▁G IT :4 #${bar} @hey_git`,
+    `▁HE Y ▁GET :4 #${bar} @hey_git`,
+    `▁HE Y ▁G I T :4 #${bar} @hey_git`,
+    `▁G IT :3 #${bar} @git`,
+  ].join("\n");
 }
 
 function describe(pcm: Int16Array): string {
