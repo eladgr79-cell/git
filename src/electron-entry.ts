@@ -160,7 +160,11 @@ async function boot(): Promise<void> {
       : path.join(process.cwd(), "assets", "kws"),
     onIndicator: showOverlay,
   });
-  app.setLoginItemSettings({ openAtLogin: running.agent.settings.openAtLogin });
+  try {
+    app.setLoginItemSettings({ openAtLogin: running.agent.settings.openAtLogin });
+  } catch (error) {
+    writeLog(`login item skipped: ${error instanceof Error ? error.message : error}`);
+  }
   writeLog("tray ready");
   const iconPath = resource("assets", "icon.png");
   const image = fs.existsSync(iconPath) ? nativeImage.createFromPath(iconPath) : nativeImage.createEmpty();
@@ -168,9 +172,17 @@ async function boot(): Promise<void> {
   tray.setToolTip("Git");
   refreshTray();
   tray.on("click", () => openFor("tray-click"));
-  globalShortcut.register("CommandOrControl+Alt+G", stopNow);
-  globalShortcut.register("CommandOrControl+Space", wakeNow);
-  globalShortcut.register("Alt+Super+G", wakeNow);
+  for (const binding of [
+    ["CommandOrControl+Alt+G", stopNow],
+    ["CommandOrControl+Space", wakeNow],
+    ["Alt+Super+G", wakeNow],
+  ] as const) {
+    try {
+      globalShortcut.register(binding[0], binding[1]);
+    } catch (error) {
+      writeLog(`shortcut ${binding[0]} skipped: ${error instanceof Error ? error.message : error}`);
+    }
+  }
   mic = track(new BrowserWindow({
     title: "Git Mic",
     show: false,
@@ -214,6 +226,13 @@ if (!app.requestSingleInstanceLock()) {
     overlay?.setIgnoreMouseEvents(!on, { forward: true });
   });
   app.whenReady().then(() => boot()).catch((error: unknown) => {
+    const text = error instanceof Error ? error.stack || error.message : String(error);
+    try {
+      fs.mkdirSync(logDir(), { recursive: true });
+      fs.writeFileSync(path.join(logDir(), "boot-error.txt"), text);
+    } catch {
+      /* the dialog below is the backup */
+    }
     console.error(error);
     app.quit();
   });

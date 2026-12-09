@@ -223,24 +223,47 @@ if (-not (Test-Path $gitExe)) {
   if ($found) { $gitExe = $found.FullName }
 }
 
+function Get-BootNote {
+  $paths = @(
+    (Join-Path $env:APPDATA "Git\logs\boot-error.txt"),
+    (Join-Path $env:APPDATA "Git\logs\git.log"),
+    (Join-Path $root "artifacts\v4\git-stderr.log"),
+    (Join-Path $root "artifacts\v4\git-stdout.log")
+  )
+  $bits = @()
+  foreach ($p in $paths) {
+    if (-not (Test-Path $p)) { continue }
+    $text = (Get-Content $p -Raw -ErrorAction SilentlyContinue)
+    if ($text) { $bits += $text.Trim() }
+  }
+  $joined = ($bits -join " || ")
+  if ($joined.Length -gt 700) { return $joined.Substring($joined.Length - 700) }
+  return $joined
+}
+
 try {
   if (-not (Test-Path $gitExe)) { throw "Git.exe is not installed" }
   Stop-Git
   $env:GIT_SOFTWARE_GL = "1"
+  $env:ELECTRON_ENABLE_LOGGING = "1"
   $first = Start-Process -FilePath $gitExe -WorkingDirectory (Split-Path $gitExe) -PassThru
   $titles = @()
   $deadline = (Get-Date).AddSeconds(25)
   do {
     Start-Sleep -Milliseconds 500
+    $first.Refresh()
     $pids = @(Get-GitProcesses | ForEach-Object { [uint32]$_.ProcessId })
     if ($pids.Count -gt 0) {
       $titles = @([GitSmokeNative]::VisibleTitles([uint32[]]$pids))
       if (@($titles | Where-Object { $_ -match "Git Overlay|^Git$" }).Count -gt 0) { break }
     }
+    if ($first.HasExited -and $pids.Count -eq 0) { break }
   } while ((Get-Date) -lt $deadline)
   $mains = @(Get-MainGit)
-  $session = $first.SessionId
-  Add-Result "launch" $(if ($mains.Count -ge 1) { "pass" } else { "fail" }) ("pid={0} session={1} mains={2}" -f $first.Id, $session, $mains.Count)
+  $code = ""
+  if ($first.HasExited) { $code = " exit=$($first.ExitCode)" }
+  $boot = Get-BootNote
+  Add-Result "launch" $(if ($mains.Count -ge 1) { "pass" } else { "fail" }) ("pid={0}{1} mains={2} {3}" -f $first.Id, $code, $mains.Count, $boot)
 
   $second = Start-Process -FilePath $gitExe -WorkingDirectory (Split-Path $gitExe) -PassThru
   $secondGone = $false
