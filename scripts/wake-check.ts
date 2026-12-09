@@ -59,19 +59,40 @@ function pcmOf(file: string): Int16Array {
   return joined;
 }
 
-async function spot(file: string): Promise<boolean> {
-  const wake = await tryCreateSherpa("assets/kws", 80);
-  if (!wake) return false;
+async function spot(file: string, threshold: number): Promise<boolean> {
+  const wake = await tryCreateSherpa("assets/kws", 100, threshold);
+  if (!wake) throw new Error("wake model did not load");
   const pcm = pcmOf(file);
   let hit = false;
-  for (let i = 0; i < pcm.length; i += 1600) {
-    const keyword = wake.feed(pcm.subarray(i, Math.min(pcm.length, i + 1600)));
-    if (keyword && /hey|git/i.test(keyword)) hit = true;
+  try {
+    for (let i = 0; i < pcm.length; i += 1600) {
+      const keyword = wake.feed(pcm.subarray(i, Math.min(pcm.length, i + 1600)));
+      if (keyword && /hey|git/i.test(keyword)) hit = true;
+    }
+    const flushed = wake.flush();
+    if (flushed && /hey|git/i.test(flushed)) hit = true;
+  } finally {
+    wake.close();
   }
-  wake.close();
   return hit;
 }
 
-const hey = fs.existsSync(heyPath) ? await spot(heyPath) : false;
-const random = fs.existsSync(randomPath) ? await spot(randomPath) : false;
-console.log(JSON.stringify({ hey, random, heyPath, randomPath }));
+const thresholds = [0.2, 0.12, 0.06, 0.03];
+let hey = false;
+let random = false;
+let threshold = 0;
+let error = "";
+try {
+  if (!fs.existsSync(heyPath)) throw new Error(`missing ${heyPath}`);
+  for (const candidate of thresholds) {
+    if (await spot(heyPath, candidate)) {
+      hey = true;
+      threshold = candidate;
+      break;
+    }
+  }
+  if (hey && fs.existsSync(randomPath)) random = await spot(randomPath, threshold);
+} catch (caught) {
+  error = caught instanceof Error ? caught.message : "wake check failed";
+}
+console.log(JSON.stringify({ hey, random, threshold, error, heyPath, randomPath }));

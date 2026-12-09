@@ -16,9 +16,9 @@
     "icons": "node scripts/make-icons.mjs",
     "fonts": "node scripts/copy-fonts.mjs",
     "fetch:wake": "node scripts/fetch-wake.mjs",
-    "pack": "npm run icons && npm run fonts && node scripts/installer-art.mjs && esbuild src/electron-entry.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/electron.cjs --external:electron --external:sherpa-onnx && node scripts/copy-preload.mjs",
-    "dist:win": "npm run pack && electron-builder --win nsis portable --x64",
-    "dist:nsis": "npm run pack && electron-builder --win nsis --x64",
+    "pack": "npm run icons && npm run fonts && node scripts/installer-art.mjs && esbuild src/electron-entry.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/electron.cjs --external:electron --external:sherpa-onnx --external:node:sqlite && node scripts/copy-preload.mjs",
+    "dist:win": "npm run pack && electron-builder --win nsis portable --x64 --publish never",
+    "dist:nsis": "npm run pack && electron-builder --win nsis --x64 --publish never",
     "electron": "npm run pack && electron ."
   },
   "dependencies": {

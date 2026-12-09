@@ -200,7 +200,7 @@ async function boot(): Promise<void> {
 }
 
 if (!app.requestSingleInstanceLock()) {
-  app.quit();
+  app.exit(0);
 } else {
   app.on("browser-window-created", (_event, win) => {
     setImmediate(() => {

@@ -4,13 +4,18 @@ import { createRequire } from "node:module";
 
 export interface WakeBackend {
   feed(pcm: Int16Array): string | null;
+  flush(): string | null;
   setSensitivity(value: number): void;
   close(): void;
 }
 
 interface SherpaModule {
   createKws: (config: unknown) => {
-    createStream: () => { acceptWaveform: (sampleRate: number, samples: Float32Array) => void; free: () => void };
+    createStream: () => {
+      acceptWaveform: (sampleRate: number, samples: Float32Array) => void;
+      inputFinished: () => void;
+      free: () => void;
+    };
     isReady: (stream: unknown) => boolean;
     decode: (stream: unknown) => void;
     getResult: (stream: unknown) => { keyword?: string };
@@ -24,7 +29,7 @@ interface SherpaModule {
  * files run inside the Windows installer. Keywords are the English sounds of
  * גיט and היי גיט. Windows System.Speech is the fallback when this fails.
  */
-export async function tryCreateSherpa(modelDir: string, sensitivity: number): Promise<WakeBackend | null> {
+export async function tryCreateSherpa(modelDir: string, sensitivity: number, thresholdOverride?: number): Promise<WakeBackend | null> {
   const encoder = first(modelDir, /^encoder.*int8\.onnx$/);
   const decoder = first(modelDir, /^decoder.*int8\.onnx$/);
   const joiner = first(modelDir, /^joiner.*int8\.onnx$/);
@@ -34,7 +39,7 @@ export async function tryCreateSherpa(modelDir: string, sensitivity: number): Pr
   const sherpa = loadSherpa();
   if (!sherpa) return null;
   try {
-    let threshold = sherpaThreshold(sensitivity);
+    let threshold = thresholdOverride ?? sherpaThreshold(sensitivity);
     const keywords = fs.readFileSync(keywordsFile, "utf8");
     const make = () => sherpa.createKws({
       featConfig: { samplingRate: 16000, featureDim: 80 },
@@ -65,6 +70,13 @@ export async function tryCreateSherpa(modelDir: string, sensitivity: number): Pr
         if (!keyword) return null;
         spotter.reset(stream);
         return keyword;
+      },
+      flush() {
+        stream.inputFinished();
+        while (spotter.isReady(stream)) spotter.decode(stream);
+        const keyword = String(spotter.getResult(stream)?.keyword ?? "").trim();
+        if (keyword) spotter.reset(stream);
+        return keyword || null;
       },
       setSensitivity(value: number) {
         threshold = sherpaThreshold(value);

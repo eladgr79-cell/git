@@ -48,9 +48,11 @@ jobs:
           $dir = "artifacts/v4"
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
-          $synth.SetOutputToWaveFile("$pwd\$dir\hey-git.wav")
+          $fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo 16000, ([System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen), ([System.Speech.AudioFormat.AudioChannel]::Mono)
+          $synth.Rate = -2
+          $synth.SetOutputToWaveFile("$pwd\$dir\hey-git.wav", $fmt)
           $synth.Speak("hey git")
-          $synth.SetOutputToWaveFile("$pwd\$dir\random.wav")
+          $synth.SetOutputToWaveFile("$pwd\$dir\random.wav", $fmt)
           $synth.Speak("the weather is sunny in the garden today")
           $synth.Dispose()
       - name: Windows smoke
