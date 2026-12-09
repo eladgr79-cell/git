@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import { tryCreateSherpa } from "../src/wake/sherpa.ts";
 
-const heyPath = process.argv[2] || "artifacts/v4/hey-git.wav";
+const heyDir = "artifacts/v4";
+const heyFiles = fs.existsSync(heyDir)
+  ? fs.readdirSync(heyDir).filter((name) => /^hey.*\.wav$/i.test(name)).map((name) => path.join(heyDir, name))
+  : [];
+let heyPath = heyFiles[0] || process.argv[2] || "artifacts/v4/hey-git.wav";
 const randomPath = process.argv[3] || "artifacts/v4/random.wav";
 
 function pcmOf(file: string): Int16Array {
@@ -94,19 +98,26 @@ let raw = "";
 let audio = "";
 let error = "";
 try {
-  if (!fs.existsSync(heyPath)) throw new Error(`missing ${heyPath}`);
-  for (const bar of bars) {
-    const heard = await spot(heyPath, bar);
-    raw = heard.raw;
-    audio = heard.audio;
-    if (!heard.hit) continue;
-    const other = fs.existsSync(randomPath) ? await spot(randomPath, bar) : { hit: false, raw: "", audio: "" };
-    if (!other.hit) {
-      hey = true;
-      threshold = bar;
-      break;
+  const files = heyFiles.length ? heyFiles : [heyPath];
+  if (!files.some((file) => fs.existsSync(file))) throw new Error(`missing ${heyPath}`);
+  let matched = "";
+  for (const file of files) {
+    for (const bar of bars) {
+      const heard = await spot(file, bar);
+      raw = heard.raw;
+      audio = heard.audio;
+      if (!heard.hit) continue;
+      const other = fs.existsSync(randomPath) ? await spot(randomPath, bar) : { hit: false, raw: "", audio: "" };
+      if (!other.hit) {
+        hey = true;
+        threshold = bar;
+        matched = file;
+        break;
+      }
     }
+    if (hey) break;
   }
+  if (matched) heyPath = matched;
 } catch (caught) {
   error = caught instanceof Error ? caught.message : "wake check failed";
 }

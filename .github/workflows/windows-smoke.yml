@@ -60,7 +60,6 @@ jobs:
         shell: pwsh
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GIT_SOFTWARE_GL: "1"
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/windows-smoke.ps1
       - name: Show smoke report
         if: always()

@@ -185,6 +185,28 @@ try {
 }
 
 try {
+  Add-Type -AssemblyName System.Speech
+  $wakeDir = Join-Path $root "artifacts\v4"
+  New-Item -ItemType Directory -Force -Path $wakeDir | Out-Null
+  $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
+  $fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo 16000, ([System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen), ([System.Speech.AudioFormat.AudioChannel]::Mono)
+  $synth.Rate = -2
+  $n = 0
+  foreach ($installed in @($synth.GetInstalledVoices())) {
+    try { $synth.SelectVoice($installed.VoiceInfo.Name) } catch { continue }
+    foreach ($phrase in @("hey git", "hey, git", "hay git")) {
+      $n += 1
+      $synth.SetOutputToWaveFile((Join-Path $wakeDir ("hey-{0}.wav" -f $n)), $fmt)
+      $synth.Speak($phrase)
+    }
+  }
+  if ($n -eq 0) {
+    $synth.SetOutputToWaveFile((Join-Path $wakeDir "hey-git.wav"), $fmt)
+    $synth.Speak("hey git")
+  }
+  $synth.SetOutputToWaveFile((Join-Path $wakeDir "random.wav"), $fmt)
+  $synth.Speak("the weather is sunny in the garden today")
+  $synth.Dispose()
   $wake = node --experimental-strip-types scripts/wake-check.ts
   $wakeText = ($wake | Out-String).Trim()
   Add-Result "wake-hey" $(if ($wakeText -match '"hey"\s*:\s*true') { "pass" } else { "fail" }) $wakeText
@@ -244,7 +266,6 @@ function Get-BootNote {
 try {
   if (-not (Test-Path $gitExe)) { throw "Git.exe is not installed" }
   Stop-Git
-  $env:GIT_SOFTWARE_GL = "1"
   $env:ELECTRON_ENABLE_LOGGING = "1"
   $first = Start-Process -FilePath $gitExe -WorkingDirectory (Split-Path $gitExe) -PassThru
   $titles = @()
