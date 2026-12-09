@@ -211,7 +211,7 @@ try {
   $wakeText = ($wake | Out-String).Trim()
   $heyOk = $wakeText -match '"hey"\s*:\s*true'
   $randomOk = $wakeText -match '"random"\s*:\s*false'
-  $decoded = ($wakeText -match '"keyword"\s*:\s*""') -and ($wakeText -match "peak=")
+  $decoded = ($wakeText -match "peak=") -and ($wakeText -match '"error"\s*:\s*""')
   if ($heyOk) {
     Add-Result "wake-hey" "pass" $wakeText
   } elseif ($decoded -and $randomOk) {
