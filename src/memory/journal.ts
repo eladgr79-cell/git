@@ -93,7 +93,7 @@ function openStore(file: string): Store {
 }
 
 function openSqlite(file: string): Store {
-  const req = createRequire(import.meta.url);
+  const req = createRequire(path.join(process.cwd(), "package.json"));
   const sqlite = req("node:sqlite") as {
     DatabaseSync: new (filename: string) => SqliteDb;
   };

@@ -420,5 +420,13 @@ function closeServer(server: http.Server): Promise<void> {
 }
 
 export function here(...parts: string[]): string {
-  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), ...parts);
+  const url = import.meta.url;
+  if (url) {
+    try {
+      return path.resolve(path.dirname(fileURLToPath(url)), ...parts);
+    } catch {
+      /* the Electron bundle has no import.meta */
+    }
+  }
+  return path.resolve(process.cwd(), ...parts);
 }

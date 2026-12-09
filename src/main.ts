@@ -43,8 +43,20 @@ export interface Running {
   code: string;
 }
 
+function packageRoot(): string {
+  const url = import.meta.url;
+  if (url) {
+    try {
+      return path.resolve(path.dirname(fileURLToPath(url)), "..");
+    } catch {
+      /* the Electron bundle has no import.meta */
+    }
+  }
+  return process.cwd();
+}
+
 export async function startGit(opts: StartOptions = {}): Promise<Running> {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const root = packageRoot();
   const dataDir = opts.dataDir ?? defaultDataDir();
   const homeDir = opts.homeDir ?? os.homedir();
   const holder = { settings: sanitizeSettings(opts.settings ?? loadSettings(dataDir)) };

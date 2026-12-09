@@ -63,19 +63,24 @@ function keywordsAt(bar: number): string {
   return `▁HE Y ▁G IT :3 #${bar} @hey_git\n▁G IT :2.2 #${bar} @git\n`;
 }
 
-async function spot(file: string, bar: number): Promise<{ hit: boolean; raw: string }> {
+function describe(pcm: Int16Array): string {
+  let peak = 0;
+  for (let i = 0; i < pcm.length; i++) peak = Math.max(peak, Math.abs(pcm[i] ?? 0));
+  return `n=${pcm.length} peak=${peak}`;
+}
+
+async function spot(file: string, bar: number): Promise<{ hit: boolean; raw: string; audio: string }> {
   const wake = await tryCreateSherpa("assets/kws", 100, bar, keywordsAt(bar));
   if (!wake) throw new Error("wake model did not load");
   const pcm = pcmOf(file);
+  const audio = describe(pcm);
   let hit = false;
   try {
-    for (let i = 0; i < pcm.length; i += 1600) {
-      const keyword = wake.feed(pcm.subarray(i, Math.min(pcm.length, i + 1600)));
-      if (keyword && /hey|git/i.test(keyword)) hit = true;
-    }
+    const keyword = wake.feed(pcm);
+    if (keyword && /hey|git/i.test(keyword)) hit = true;
     const flushed = wake.flush();
     if (flushed && /hey|git/i.test(flushed)) hit = true;
-    return { hit, raw: wake.raw() };
+    return { hit, raw: wake.raw(), audio };
   } finally {
     wake.close();
   }
@@ -86,14 +91,16 @@ let hey = false;
 let random = false;
 let threshold = 0;
 let raw = "";
+let audio = "";
 let error = "";
 try {
   if (!fs.existsSync(heyPath)) throw new Error(`missing ${heyPath}`);
   for (const bar of bars) {
     const heard = await spot(heyPath, bar);
     raw = heard.raw;
+    audio = heard.audio;
     if (!heard.hit) continue;
-    const other = fs.existsSync(randomPath) ? await spot(randomPath, bar) : { hit: false, raw: "" };
+    const other = fs.existsSync(randomPath) ? await spot(randomPath, bar) : { hit: false, raw: "", audio: "" };
     if (!other.hit) {
       hey = true;
       threshold = bar;
@@ -103,4 +110,4 @@ try {
 } catch (caught) {
   error = caught instanceof Error ? caught.message : "wake check failed";
 }
-console.log(JSON.stringify({ hey, random, threshold, error, raw, heyPath, randomPath }));
+console.log(JSON.stringify({ hey, random, threshold, error, raw, audio, heyPath, randomPath }));
