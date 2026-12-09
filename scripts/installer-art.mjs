@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 function bmp(width, height, paint) {
   const row = Math.ceil((width * 3) / 4) * 4;
@@ -40,7 +41,7 @@ function orb(x, y, width, height) {
   return [20, 17, 14];
 }
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "build");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "build");
 fs.mkdirSync(root, { recursive: true });
 fs.writeFileSync(path.join(root, "installerHeader.bmp"), bmp(150, 57, orb));
 fs.writeFileSync(path.join(root, "installerSidebar.bmp"), bmp(164, 314, orb));
