@@ -49,6 +49,9 @@ Function GitCheckKey
 FunctionEnd
 
 Function GitKeyCreate
+  ${If} ${Silent}
+    Abort
+  ${EndIf}
   StrCpy $GitShown "0"
   nsDialogs::Create 1018
   Pop $GitDialog
@@ -95,6 +98,9 @@ Function GitKeyLooksValid
 FunctionEnd
 
 Function GitKeyLeave
+  ${If} ${Silent}
+    Return
+  ${EndIf}
   ${NSD_GetText} $GitKeyField $GitKey
   ${NSD_GetState} $GitSkip $0
   ${NSD_GetState} $GitAuto $5

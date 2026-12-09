@@ -1,12 +1,14 @@
 param(
   [Parameter(Mandatory = $true)]
   [ValidateSet("status", "screenshot", "volume", "media", "window", "mouse", "key", "type", "notify", "bounds", "clipboard", "brightness", "uia", "uitree")]
-  [string]$Action
+  [string]$Action,
+  [string]$Json = ""
 )
 
 $ErrorActionPreference = "Stop"
 [Console]::InputEncoding = [System.Text.Encoding]::UTF8
-$raw = [Console]::In.ReadToEnd()
+$raw = $Json
+if ([string]::IsNullOrWhiteSpace($raw)) { $raw = [Console]::In.ReadToEnd() }
 $payload = $null
 if ($raw.Trim().Length -gt 0) { $payload = $raw | ConvertFrom-Json }
 
@@ -61,6 +63,35 @@ public static class GitText {
   }
   [DllImport("user32.dll", SetLastError = true)]
   public static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+  [DllImport("user32.dll")]
+  public static extern int GetSystemMetrics(int nIndex);
+  public const uint MOUSEEVENTF_MOVE = 0x0001;
+  public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
+  public const uint MOUSEEVENTF_LEFTUP = 0x0004;
+  public const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
+  public const uint MOUSEEVENTF_RIGHTUP = 0x0010;
+  public const uint MOUSEEVENTF_WHEEL = 0x0800;
+  public const uint MOUSEEVENTF_ABSOLUTE = 0x8000;
+  public const uint MOUSEEVENTF_VIRTUALDESK = 0x4000;
+  public static uint SendMouse(int x, int y, uint flags, int wheel) {
+    int vx = GetSystemMetrics(76);
+    int vy = GetSystemMetrics(77);
+    int vw = GetSystemMetrics(78);
+    int vh = GetSystemMetrics(79);
+    if (vw < 2) vw = 2;
+    if (vh < 2) vh = 2;
+    var input = new INPUT();
+    input.type = 0;
+    input.u.mi.dx = (int)Math.Round((x - vx) * 65535.0 / (vw - 1));
+    input.u.mi.dy = (int)Math.Round((y - vy) * 65535.0 / (vh - 1));
+    input.u.mi.mouseData = unchecked((uint)wheel);
+    input.u.mi.dwFlags = flags | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK;
+    var sent = SendInput(1, new INPUT[] { input }, Marshal.SizeOf(typeof(INPUT)));
+    if (sent != 1) {
+      throw new System.Exception("SendInput failed size=" + Marshal.SizeOf(typeof(INPUT)) + " err=" + Marshal.GetLastWin32Error());
+    }
+    return sent;
+  }
   public static void Type(string text) {
     var inputs = new INPUT[text.Length * 2];
     for (int i = 0; i < text.Length; i++) {
@@ -233,32 +264,32 @@ public class GitVolume {
     $x = [int]$payload.x
     $y = [int]$payload.y
     if ($x -lt -8000 -or $x -gt 20000 -or $y -lt -8000 -or $y -gt 20000) { throw "bad point" }
-    if ($op -ne "scroll") { [GitInput]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -Milliseconds 20 }
-    if ($op -eq "click" -or $op -eq "double") {
-      $times = $(if ($op -eq "double") { 2 } else { 1 })
-      for ($i = 0; $i -lt $times; $i++) {
-        [GitInput]::mouse_event([GitInput]::LEFTDOWN, 0, 0, 0, 0)
-        [GitInput]::mouse_event([GitInput]::LEFTUP, 0, 0, 0, 0)
-      }
-    } elseif ($op -eq "right") {
-      [GitInput]::mouse_event([GitInput]::RIGHTDOWN, 0, 0, 0, 0)
-      [GitInput]::mouse_event([GitInput]::RIGHTUP, 0, 0, 0, 0)
-    } elseif ($op -eq "scroll") {
+    if ($op -eq "scroll") {
       $amount = [int]$payload.amount
       if ($amount -gt 20) { $amount = 20 }
       if ($amount -lt -20) { $amount = -20 }
-      [GitInput]::mouse_event([GitInput]::WHEEL, 0, 0, $amount * 120, 0)
+      [GitText]::SendMouse($x, $y, [GitText]::MOUSEEVENTF_WHEEL, $amount * 120) | Out-Null
+    } elseif ($op -eq "move") {
+      [GitText]::SendMouse($x, $y, [GitText]::MOUSEEVENTF_MOVE, 0) | Out-Null
+    } elseif ($op -eq "click" -or $op -eq "double" -or $op -eq "right") {
+      $times = $(if ($op -eq "double") { 2 } else { 1 })
+      $down = $(if ($op -eq "right") { [GitText]::MOUSEEVENTF_RIGHTDOWN } else { [GitText]::MOUSEEVENTF_LEFTDOWN })
+      $up = $(if ($op -eq "right") { [GitText]::MOUSEEVENTF_RIGHTUP } else { [GitText]::MOUSEEVENTF_LEFTUP })
+      [GitText]::SendMouse($x, $y, [GitText]::MOUSEEVENTF_MOVE, 0) | Out-Null
+      Start-Sleep -Milliseconds 30
+      for ($i = 0; $i -lt $times; $i++) {
+        [GitText]::SendMouse($x, $y, ([uint32]$down -bor [GitText]::MOUSEEVENTF_MOVE), 0) | Out-Null
+        [GitText]::SendMouse($x, $y, ([uint32]$up -bor [GitText]::MOUSEEVENTF_MOVE), 0) | Out-Null
+      }
     } elseif ($op -eq "drag") {
       $x2 = [int]$payload.x2
       $y2 = [int]$payload.y2
       if ($x2 -lt -8000 -or $x2 -gt 20000 -or $y2 -lt -8000 -or $y2 -gt 20000) { throw "bad point" }
-      [GitInput]::mouse_event([GitInput]::LEFTDOWN, 0, 0, 0, 0)
+      [GitText]::SendMouse($x, $y, ([GitText]::MOUSEEVENTF_MOVE -bor [GitText]::MOUSEEVENTF_LEFTDOWN), 0) | Out-Null
       Start-Sleep -Milliseconds 30
-      [GitInput]::SetCursorPos($x2, $y2) | Out-Null
-      Start-Sleep -Milliseconds 30
-      [GitInput]::mouse_event([GitInput]::LEFTUP, 0, 0, 0, 0)
-    } elseif ($op -ne "move") { throw "bad mouse op" }
-    Emit @{ ok = $true; detail = $op }
+      [GitText]::SendMouse($x2, $y2, ([GitText]::MOUSEEVENTF_MOVE -bor [GitText]::MOUSEEVENTF_LEFTUP), 0) | Out-Null
+    } else { throw "bad mouse op" }
+    Emit @{ ok = $true; detail = $op; sent = 1 }
   }
   "key" {
     $mods = @()
@@ -307,12 +338,19 @@ public class GitVolume {
   }
   "uitree" {
     Add-Type -AssemblyName UIAutomationClient
-    $root = [System.Windows.Automation.AutomationElement]::FocusedElement
-    if (-not $root) { Emit @{ ok = $true; tree = "" }; break }
+    $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
+    if (-not $focused) { Emit @{ ok = $true; tree = "" }; break }
     $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+    $root = $focused
+    while ($true) {
+      $parent = $walker.GetParent($root)
+      if (-not $parent) { break }
+      if ($parent.Equals([System.Windows.Automation.AutomationElement]::RootElement)) { break }
+      $root = $parent
+    }
     $lines = New-Object System.Collections.Generic.List[string]
     function Walk($el, $depth) {
-      if ($depth -gt 2 -or $script:lines.Count -ge 40) { return }
+      if ($depth -gt 5 -or $script:lines.Count -ge 80) { return }
       $label = [string]$el.Current.Name
       if ($label) { $script:lines.Add(("  " * $depth) + $el.Current.ControlType.ProgrammaticName + " " + $label) }
       $child = $script:walker.GetFirstChild($el)

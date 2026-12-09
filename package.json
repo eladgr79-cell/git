@@ -1,6 +1,6 @@
 {
   "name": "git-assistant",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "private": true,
   "description": "Git — a Windows tray voice assistant. Hebrew wake word, asleep until היי גיט.",
   "license": "MIT",
@@ -16,8 +16,9 @@
     "icons": "node scripts/make-icons.mjs",
     "fonts": "node scripts/copy-fonts.mjs",
     "fetch:wake": "node scripts/fetch-wake.mjs",
-    "pack": "npm run icons && npm run fonts && node scripts/installer-art.mjs && esbuild src/electron-entry.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/electron.cjs --external:electron --external:sherpa-onnx && cp build/preload.cjs dist/preload.cjs",
+    "pack": "npm run icons && npm run fonts && node scripts/installer-art.mjs && esbuild src/electron-entry.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/electron.cjs --external:electron --external:sherpa-onnx && node scripts/copy-preload.mjs",
     "dist:win": "npm run pack && electron-builder --win nsis portable --x64",
+    "dist:nsis": "npm run pack && electron-builder --win nsis --x64",
     "electron": "npm run pack && electron ."
   },
   "dependencies": {

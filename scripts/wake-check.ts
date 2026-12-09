@@ -6,14 +6,57 @@ const randomPath = process.argv[3] || "artifacts/v4/random.wav";
 
 function pcmOf(file: string): Int16Array {
   const buf = fs.readFileSync(file);
-  const rate = buf.readUInt32LE(24);
-  const data = buf.subarray(44);
-  const pcm = new Int16Array(data.buffer, data.byteOffset, Math.floor(data.byteLength / 2));
-  if (rate === 16000) return pcm;
-  const ratio = rate / 16000;
-  const out = new Int16Array(Math.floor(pcm.length / ratio));
-  for (let i = 0; i < out.length; i++) out[i] = pcm[Math.min(pcm.length - 1, Math.floor(i * ratio))] ?? 0;
-  return out;
+  if (buf.toString("ascii", 0, 4) !== "RIFF") throw new Error("not a wav");
+  let offset = 12;
+  let rate = 16000;
+  let channels = 1;
+  let bits = 16;
+  let data: Buffer | null = null;
+  while (offset + 8 <= buf.length) {
+    const id = buf.toString("ascii", offset, offset + 4);
+    const size = buf.readUInt32LE(offset + 4);
+    const start = offset + 8;
+    if (id === "fmt ") {
+      channels = buf.readUInt16LE(start + 2);
+      rate = buf.readUInt32LE(start + 4);
+      bits = buf.readUInt16LE(start + 14);
+    } else if (id === "data") {
+      data = buf.subarray(start, Math.min(buf.length, start + size));
+      break;
+    }
+    offset = start + size + (size % 2);
+  }
+  if (!data) throw new Error("wav has no data chunk");
+  if (bits !== 16) throw new Error(`wav bits ${bits}`);
+  const count = Math.floor(data.length / 2);
+  const interleaved = new Int16Array(count);
+  for (let i = 0; i < count; i++) interleaved[i] = data.readInt16LE(i * 2);
+  const frames = Math.floor(count / Math.max(1, channels));
+  const mono = new Int16Array(frames);
+  for (let i = 0; i < frames; i++) {
+    let sum = 0;
+    for (let channel = 0; channel < channels; channel++) sum += interleaved[i * channels + channel] ?? 0;
+    mono[i] = Math.max(-32768, Math.min(32767, Math.round(sum / channels)));
+  }
+  let samples = mono;
+  if (rate !== 16000 && rate > 0) {
+    const ratio = rate / 16000;
+    const out = new Int16Array(Math.floor(mono.length / ratio));
+    for (let i = 0; i < out.length; i++) {
+      const src = i * ratio;
+      const index = Math.floor(src);
+      const frac = src - index;
+      const a = mono[index] ?? 0;
+      const b = mono[Math.min(mono.length - 1, index + 1)] ?? a;
+      out[i] = Math.round(a + (b - a) * frac);
+    }
+    samples = out;
+  }
+  const silence = new Int16Array(6400);
+  const joined = new Int16Array(samples.length + silence.length);
+  joined.set(samples, 0);
+  joined.set(silence, samples.length);
+  return joined;
 }
 
 async function spot(file: string): Promise<boolean> {

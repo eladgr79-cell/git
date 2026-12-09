@@ -9,6 +9,10 @@ import type { IndicatorMode } from "./types.js";
 import { visibleWindows, type ShellEvent } from "./window-policy.js";
 
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
+if (process.env.GIT_SOFTWARE_GL === "1") {
+  app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch("disable-gpu");
+}
 
 let running: Running | null = null;
 let tray: Tray | null = null;
@@ -68,6 +72,7 @@ function showOverlay(mode: IndicatorMode): void {
   const height = 560;
   if (!overlay) {
     overlay = track(new BrowserWindow({
+      title: "Git Overlay",
       width,
       height,
       show: false,
@@ -86,6 +91,7 @@ function showOverlay(mode: IndicatorMode): void {
         preload: preloadFile(),
       },
     }));
+    overlay.on("page-title-updated", (event) => event.preventDefault());
     overlay.setIgnoreMouseEvents(true, { forward: true });
     overlay.setAlwaysOnTop(true, "screen-saver");
     void overlay.loadURL(`${running.dashboardUrl}overlay.html`);
@@ -166,6 +172,7 @@ async function boot(): Promise<void> {
   globalShortcut.register("CommandOrControl+Space", wakeNow);
   globalShortcut.register("Alt+Super+G", wakeNow);
   mic = track(new BrowserWindow({
+    title: "Git Mic",
     show: false,
     width: 1,
     height: 1,

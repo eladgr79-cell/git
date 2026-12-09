@@ -7,6 +7,7 @@ files:
   - dist/electron.cjs
   - dist/preload.cjs
   - package.json
+  - node_modules/sherpa-onnx/**
 extraResources:
   - from: ui-dist
     to: dashboard
@@ -34,7 +35,7 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   unicode: true
-  artifactName: Git-Setup-v4.1.exe
+  artifactName: Git-Setup-v${version}.exe
   include: build/installer.nsh
   license: build/license.txt
   installerLanguages:
@@ -50,4 +51,4 @@ nsis:
   runAfterFinish: true
   warningsAsErrors: false
 portable:
-  artifactName: Git-portable-v4.1.exe
+  artifactName: Git-portable-v${version}.exe

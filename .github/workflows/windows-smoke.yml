@@ -2,17 +2,46 @@ name: windows-smoke
 on:
   workflow_dispatch:
   push:
-    branches: [main, cursor/git-assistant-ac82]
+    branches: [main]
 jobs:
   smoke:
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
+      - name: Install and build the NSIS installer
+        shell: pwsh
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          npm ci
+          npm ci --prefix ui
+          npm run fonts
+          npm run build --prefix ui
+          if (-not (Test-Path ui-dist/overlay.html)) { throw "ui-dist/overlay.html was not built" }
+          npm run dist:nsis
+          Get-ChildItem artifacts/windows | Format-Table Name, Length
+      - name: Silent install
+        if: always()
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem artifacts/windows/Git-Setup-*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $setup) { throw "NSIS installer was not built" }
+          Write-Output "Installing $($setup.FullName)"
+          $proc = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -PassThru -Wait
+          Write-Output "installer exit $($proc.ExitCode)"
+          if ($proc.ExitCode -ne 0) { throw "silent install failed: $($proc.ExitCode)" }
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Git\Git.exe"
+          if (-not (Test-Path $exe)) {
+            Get-ChildItem (Join-Path $env:LOCALAPPDATA "Programs") -Recurse -Filter Git.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+            throw "Git.exe was not installed"
+          }
+          Write-Output "installed $exe"
       - name: Synthesize wake samples
+        if: always()
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Speech
@@ -25,12 +54,29 @@ jobs:
           $synth.Speak("the weather is sunny in the garden today")
           $synth.Dispose()
       - name: Windows smoke
+        if: always()
         shell: pwsh
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: powershell -ExecutionPolicy Bypass -File scripts/windows-smoke.ps1
+          GIT_SOFTWARE_GL: "1"
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/windows-smoke.ps1
+      - name: Show smoke report
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path artifacts/v4/windows-smoke.json) { Get-Content artifacts/v4/windows-smoke.json -Raw }
+          else { Write-Output "windows-smoke.json was not written" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows-smoke
-          path: artifacts/v4/windows-smoke.json
+          if-no-files-found: warn
+          path: |
+            artifacts/v4/windows-smoke.json
+            artifacts/v4/*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: git-setup
+          if-no-files-found: ignore
+          path: artifacts/windows/Git-Setup-*.exe
